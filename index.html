@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SFO Fare Watch</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..900&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+/* VOICE everyday travel planning, premium and calm, figures first
+   IDEA the SFO departures board, lit against Golden Gate International Orange
+   PICTURE a large split-flap board: every destination's best fare this week, status and change
+   COLOUR International Orange #c0362c band, near-black #141416 board, white ground, go-green #1f9d55 accent for buy now
+   TYPE Archivo condensed 800 (airport signage) + Inter
+   LAYOUT nav; orange band with finding, four big figures, board full width; then fare grid, trend chart + detail, movers, how it works, footer */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f0f11);--ink:light-dark(#141416,#f2f0ec);--soft:light-dark(#5b5b62,#a6a4a0);--line:light-dark(#e6e4e0,#2a2a2e);--panel:light-dark(#f7f5f2,#18181b);--or:#c0362c;--orb:light-dark(#c0362c,#8f2219);--board:#141416;--flap:#1f1f23;--go:light-dark(#1a8a4a,#3ccf7b);--watch:light-dark(#b7791f,#f0b44c);--wait:light-dark(#6b6b73,#9a9aa2)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:84px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+h1,h2,h3{font-family:Archivo,Inter,sans-serif;font-stretch:78%;font-weight:800;line-height:1.05;letter-spacing:-.02em;text-wrap:balance;margin:0}
+h1{font-size:clamp(38px,5.6vw,64px)}
+h2{font-size:clamp(32px,4vw,48px)}
+h3{font-size:24px}
+.wrap{max-width:1240px;margin:0 auto}
+.band{padding-block:clamp(36px,5vw,72px);padding-inline:max(5vw,16px)}
+.nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--orb) 94%,transparent);backdrop-filter:blur(10px);color:#fff;padding:14px max(5vw,16px)}
+.nav .wrap{display:flex;align-items:center;gap:12px 28px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:12px;font:800 24px/1 Archivo,sans-serif;font-stretch:78%;text-decoration:none}
+.logo svg{width:40px;height:40px}
+.nav nav{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
+.nav nav a{text-decoration:none;font-weight:600;font-size:16px;padding:10px 14px;border-radius:10px}
+.nav nav a:hover,.nav nav a:focus-visible{background:rgba(255,255,255,.16);outline:none}
+.hero{background:var(--orb);color:#fff;padding-top:clamp(28px,4vw,56px)}
+.hero p.lede{font-size:20px;max-width:62ch;margin:18px 0 0;color:rgba(255,255,255,.9)}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:2px;margin:36px 0 28px;background:rgba(255,255,255,.22);border-radius:18px;overflow:hidden}
+.fg{background:var(--orb);padding:18px 22px}
+.fg b{display:block;font:800 clamp(36px,4.4vw,52px)/1 Archivo,sans-serif;font-stretch:78%;white-space:nowrap}
+.fg span{font-size:15px;color:rgba(255,255,255,.85)}
+.board{background:var(--board);border-radius:22px;padding:clamp(14px,2.4vw,28px);box-shadow:0 30px 60px -30px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.06);color:#f4efe6}
+.bhead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:0 6px 14px;color:#c9c3b8;font-size:15px}
+.bhead strong{font:800 26px/1 Archivo,sans-serif;font-stretch:78%;color:#ffd36b;letter-spacing:.01em}
+.brow{display:grid;grid-template-columns:96px minmax(0,1.6fr) minmax(0,1fr) 132px 110px 132px 92px;gap:10px;align-items:center;padding:8px 6px;border-top:1px solid #26262b;text-decoration:none}
+.brow:hover,.brow:focus-visible{background:#1c1c21;outline:none;border-radius:10px}
+.bth{color:#8d887f;font-size:13px;font-weight:600;border-top:0;padding-block:4px}
+.flaps{display:flex;gap:3px}
+.flaps i{font:800 26px/1 Archivo,sans-serif;font-stretch:90%;font-style:normal;background:linear-gradient(#26262b 50%,#1d1d21 50%);border-radius:5px;width:28px;height:38px;display:grid;place-items:center;color:#fff;position:relative;box-shadow:inset 0 -1px 0 rgba(0,0,0,.6)}
+.flaps i::after{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:#0c0c0e}
+.city{font:700 22px/1.1 Archivo,sans-serif;font-stretch:85%}
+.mo{color:#c9c3b8;font-size:16px}
+.fare{font:800 30px/1 Archivo,sans-serif;font-stretch:80%;color:#ffd36b;text-align:right;white-space:nowrap}
+.chg{text-align:right;font-weight:600;font-size:16px;white-space:nowrap}
+.dn{color:#4fd98a}.up{color:#ff8a7a}.flat{color:#8d887f}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;padding:6px 10px;border-radius:999px;white-space:nowrap;justify-self:start}
+.c-buy{background:#1f9d55;color:#fff}.c-watch{background:#f0b44c;color:#241a05}.c-wait{background:#3a3a40;color:#e6e3dd}
+.book{justify-self:end;font-weight:700;font-size:15px;color:#fff;background:#2b2b31;padding:10px 14px;border-radius:10px;white-space:nowrap}
+.brow:hover .book{background:var(--or)}
+.note{font-size:14px;color:rgba(255,255,255,.8);margin:14px 4px 0}
+.sec-head{display:flex;justify-content:space-between;align-items:end;gap:16px 32px;flex-wrap:wrap;margin-bottom:28px}
+.sec-head p{margin:10px 0 0;color:var(--soft);max-width:60ch}
+.seg{display:inline-flex;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:4px;gap:4px;flex-wrap:wrap}
+.seg button,.pick button{font:600 16px Inter,sans-serif;border:0;background:transparent;color:var(--ink);padding:10px 16px;border-radius:10px;cursor:pointer;min-height:44px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+button:focus-visible,a:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:18px}
+table{border-collapse:collapse;width:100%;min-width:760px}
+th,td{padding:12px 10px;text-align:right;border-bottom:1px solid var(--line)}
+th{font-size:14px;color:var(--soft);font-weight:600;background:var(--panel)}
+th:first-child,td:first-child{text-align:left;position:sticky;left:0;background:var(--bg);z-index:1}
+th:first-child{background:var(--panel)}
+td.dname{font:700 19px/1.1 Archivo,sans-serif;font-stretch:85%;white-space:nowrap}
+td.dname small{display:block;font:500 13px Inter,sans-serif;color:var(--soft)}
+td.cell a{display:block;text-decoration:none;border-radius:10px;padding:10px 10px;font:700 19px/1 Archivo,sans-serif;font-stretch:85%;white-space:nowrap;font-variant-numeric:tabular-nums}
+td.cell a:hover{outline:2px solid var(--ink)}
+td.cell small{display:block;font:600 12px Inter,sans-serif;margin-top:5px;opacity:.85}
+td.best a{box-shadow:inset 0 0 0 2px var(--or)}
+.legend{display:flex;gap:18px;flex-wrap:wrap;margin-top:14px;color:var(--soft);font-size:15px;align-items:center}
+.ramp{width:160px;height:12px;border-radius:6px;background:linear-gradient(90deg,color-mix(in srgb,var(--go) 30%,var(--bg)),color-mix(in srgb,var(--or) 30%,var(--bg)))}
+.alt{background:var(--panel)}
+.trend{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:24px;align-items:stretch}
+.pick{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px}
+.pick button{border:1px solid var(--line);background:var(--bg)}
+.pick button[aria-pressed=true]{background:var(--or);border-color:var(--or);color:#fff}
+.card{background:var(--bg);border:1px solid var(--line);border-radius:22px;padding:clamp(18px,2.4vw,28px)}
+.fig{position:relative;min-height:400px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:500 14px Inter,sans-serif;fill:var(--soft);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+svg text.v{font:800 17px Archivo,sans-serif;font-stretch:85%;fill:var(--ink)}
+.det dl{display:grid;grid-template-columns:auto 1fr;gap:12px 18px;margin:20px 0 24px}
+.det dt{color:var(--soft);font-size:15px}.det dd{margin:0;font-weight:600;text-align:right}
+.big{font:800 clamp(48px,6vw,72px)/1 Archivo,sans-serif;font-stretch:78%;color:var(--or);margin-top:8px}
+.cta{display:inline-flex;align-items:center;justify-content:center;gap:10px;background:var(--or);color:#fff;text-decoration:none;font-weight:700;font-size:18px;padding:16px 24px;border-radius:14px;min-height:56px;width:100%}
+.cta:hover{filter:brightness(1.08)}
+.mv{display:grid;gap:4px}
+.mr{display:grid;grid-template-columns:150px minmax(0,1fr) 110px;gap:16px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.mr b{font:700 20px Archivo,sans-serif;font-stretch:85%}
+.track{position:relative;height:36px}
+.track .ln{position:absolute;top:50%;height:6px;margin-top:-3px;border-radius:3px}
+.track .dt{position:absolute;top:50%;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%}
+.track .old{background:var(--bg);border:3px solid var(--wait)}
+.mr .pct{text-align:right;font:800 22px Archivo,sans-serif;font-stretch:80%;white-space:nowrap}
+.how{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.how .card p{color:var(--soft);margin:10px 0 0}
+.lab{display:grid;gap:12px;margin-top:14px}
+.lab div{display:flex;gap:12px;align-items:center}
+.lab .chip{min-width:96px;justify-content:center}
+footer{background:var(--board);color:#c9c3b8}
+footer .wrap{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;align-items:center}
+footer .logo{color:#fff}
+@media(prefers-reduced-motion:no-preference){.flaps i{animation:flip .55s cubic-bezier(.3,1.4,.5,1) backwards;animation-delay:calc(var(--k)*28ms)}@keyframes flip{from{transform:rotateX(90deg);opacity:0}}}
+@media(max-width:980px){.brow{grid-template-columns:84px minmax(0,1.4fr) minmax(0,1fr) 112px 100px 116px}.brow .book{display:none}.trend{grid-template-columns:1fr}.how{grid-template-columns:1fr}}
+@media(max-width:700px){.brow{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"c f" "m x" "s s";row-gap:6px;padding-block:14px}.brow .flaps{display:none}.brow .city{grid-area:c}.brow .mo{grid-area:m}.brow .fare{grid-area:f}.brow .chg{grid-area:x}.brow .chip{grid-area:s}.bth{display:none}.nav nav{margin-left:0}.mr{grid-template-columns:96px minmax(0,1fr) 72px;gap:10px}.mr b{font-size:17px}.mr .pct{font-size:18px}}
+</style>
+</head>
+<body>
+<header class="nav"><div class="wrap">
+<a class="logo" href="#top"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#141416"/><path d="M8 24l22-9c2-.8 3.6.6 2.6 2L30 20l-11 3-4 7h-3l2-6-6 2z" fill="#ffd36b"/></svg>SFO Fare Watch</a>
+<nav aria-label="Sections"><a href="#board">This week</a><a href="#grid">All fares</a><a href="#trend">Trends</a><a href="#movers">Movers</a><a href="#how">How it works</a></nav>
+</div></header>
+
+<section class="band hero" id="top"><div class="wrap">
+<h1 id="finding">Loading this week’s fares…</h1>
+<p class="lede" id="lede">Round-trip fares from San Francisco for 2 adults and 2 children, economy, 10-day trips.</p>
+<div class="figs" id="figs"></div>
+<div class="board" id="board">
+<div class="bhead"><strong>Departures · SFO</strong><span id="bdate"></span></div>
+<div class="brow bth"><span>Gate</span><span>Destination</span><span>Best month</span><span style="text-align:right">Fare</span><span style="text-align:right">vs last wk</span><span>Status</span><span></span></div>
+<div id="brows"></div>
+</div>
+<p class="note">Each row is the cheapest month for that city. Tap a row to open the live search on Google Flights. * = thin data, fewer than 3 results.</p>
+</div></section>
+
+<section class="band" id="grid"><div class="wrap">
+<div class="sec-head"><div><h2>Every city, every month</h2><p>Lowest total fare for the family. Greener is cheaper within that city; the orange ring marks its best month.</p></div>
+<div class="seg" id="rep" role="group" aria-label="Report week"></div></div>
+<div class="scroll"><table id="tbl"></table></div>
+<div class="legend"><span>Cheaper</span><span class="ramp"></span><span>Pricier</span><span id="cnt"></span></div>
+</div></section>
+
+<section class="band alt" id="trend"><div class="wrap">
+<div class="sec-head"><div><h2 id="th">Fare by travel month</h2><p>This week’s lowest fare (orange) against last week’s (grey), December to May.</p></div></div>
+<div class="pick" id="pick" role="group" aria-label="Destination"></div>
+<div class="trend">
+<div class="card"><div class="fig"><svg id="chart" role="img" aria-label="Fare by travel month chart"></svg></div></div>
+<div class="card det" id="det"></div>
+</div>
+</div></section>
+
+<section class="band" id="movers"><div class="wrap">
+<div class="sec-head"><div><h2 id="mh">Who moved this week</h2><p>Each city’s cheapest fare across all months: hollow dot last week, solid dot this week.</p></div></div>
+<div class="mv" id="mv"></div>
+</div></section>
+
+<section class="band alt" id="how"><div class="wrap">
+<div class="sec-head"><div><h2>How it works</h2></div></div>
+<div class="how">
+<div class="card"><h3>Weekly scan</h3><p>Every Friday the SFO Weekly Fare Report checks 11 cities across the next six travel months. Each fare is the lowest round-trip total for two adults and two children, economy, leaving on a Tuesday and back 10 days later.</p></div>
+<div class="card"><h3>What the labels mean</h3><div class="lab">
+<div><span class="chip c-buy">Buy now</span><span>Low for this route; worth booking.</span></div>
+<div><span class="chip c-watch">Watch</span><span>Fair price; may still drop.</span></div>
+<div><span class="chip c-wait">Wait</span><span>High for this route; hold off.</span></div></div></div>
+<div class="card"><h3>Booking</h3><p>Every fare links to the same search on Google Flights, which hands off to the airline or booking site. Prices move daily, so the live price may differ from the report.</p></div>
+</div>
+</div></section>
+
+<footer class="band"><div class="wrap">
+<a class="logo" href="#top"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#c0362c"/><path d="M8 24l22-9c2-.8 3.6.6 2.6 2L30 20l-11 3-4 7h-3l2-6-6 2z" fill="#fff"/></svg>SFO Fare Watch</a>
+<span id="foot">Data: SFO Weekly Fare Report emails, rebuilt from fare_log.csv.</span>
+</div></footer>
+
+<script>
+{
+const CODES={"Lisbon":"LIS","Mexico City":"MEX","Rome":"FCO","London":"LHR","Lima":"LIM","Warsaw":"WAW","Berlin":"BER","Istanbul":"IST","Tokyo":"NRT","Paris":"CDG","Porto":"OPO"};
+const parseCSV=t=>{const out=[];let row=[],f='',q=false;for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c}else if(c==='"')q=true;else if(c===','){row.push(f);f=''}else if(c==='\n'||c==='\r'){if(c==='\r'&&t[i+1]==='\n')i++;row.push(f);f='';if(row.some(x=>x!==''))out.push(row);row=[]}else f+=c}if(f!==''||row.length){row.push(f);out.push(row)}const h=out.shift();return out.map(r=>Object.fromEntries(h.map((k,i)=>[k.trim(),(r[i]??'').trim()])))};
+const enc=s=>[...s].map(c=>c.charCodeAt(0));
+const leg=(date,o,d)=>{const loc=c=>[8,1,18,3,...enc(c)];const body=[18,10,...enc(date),106,7,...loc(o),114,7,...loc(d)];return [26,body.length,...body]};
+const gf=(dep,ret,dest)=>{const c=CODES[dest];if(!(c&&dep&&ret))return '';const m=[8,28,16,2,...leg(dep,'SFO',c),...leg(ret,c,'SFO'),64,1,64,1,64,2,64,2,72,1,112,1,152,1,1];return 'https://www.google.com/travel/flights?tfs='+btoa(String.fromCharCode(...m)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')+'&hl=en&gl=US&curr=USD'};
+const num=s=>s===''||s==null?null:+s;
+fetch('fare_log.csv').then(r=>{if(!r.ok)throw new Error(r.status);return r.text()}).then(t=>{
+const D=parseCSV(t).filter(r=>r.report_date).map(r=>({r:r.report_date,m:r.travel_month,d:r.depart_date,rt:r.return_date,dest:r.destination,code:CODES[r.destination]||'',p:num(r.lowest_usd),a:num(r.avg_top5_usd),al:r.airline,s:num(r.stops),n:num(r.n),l:r.label||'',nt:r.notes,u:r.book_url||gf(r.depart_date,r.return_date,r.destination)}));
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const FM=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const ym=s=>{const [y,m]=s.split('-');return {y:+y,m:+m-1}};
+const mshort=s=>{const d=ym(s);return MN[d.m]+' '+String(d.y).slice(2)};
+const mlong=s=>{const d=ym(s);return FM[d.m]+' '+d.y};
+const dlong=s=>{const [y,m,d]=s.split('-').map(Number);return MN[m-1]+' '+d+', '+y};
+const usd=v=>v==null?'—':'$'+Math.round(v).toLocaleString('en-US');
+const pct=v=>v==null?'new':(v>0?'+':v<0?'−':'')+Math.abs(v*100).toFixed(1)+'%';
+const cls=v=>v==null?'flat':v<-0.005?'dn':v>0.005?'up':'flat';
+const chipC=l=>l.startsWith('BUY')?'c-buy':l.startsWith('WATCH')?'c-watch':'c-wait';
+const chipT=l=>{const t=l.replace('*','');return (t==='BUY NOW'?'Buy now':t[0]+t.slice(1).toLowerCase())+(l.endsWith('*')?' *':'')};
+const reps=[...new Set(D.map(r=>r.r))].sort();
+const months=[...new Set(D.map(r=>r.m))].sort();
+const dests=[...new Set(D.map(r=>r.dest))];
+const get=(rep,dest,m)=>D.find(r=>r.r===rep&&r.dest===dest&&r.m===m);
+const prevOf=rep=>reps[reps.indexOf(rep)-1];
+const chgOf=row=>{const p=prevOf(row.r);if(!p)return null;const o=get(p,row.dest,row.m);return o&&o.p?(row.p-o.p)/o.p:null};
+const bestOf=(rep,dest)=>D.filter(r=>r.r===rep&&r.dest===dest&&r.p).sort((a,b)=>a.p-b.p)[0];
+const cur=reps[reps.length-1],prev=prevOf(cur);
+let rep=cur,sel;
+
+// hero
+const rows=D.filter(r=>r.r===cur);
+const buys=rows.filter(r=>r.l.startsWith('BUY'));
+const top=(buys.length?buys:rows).slice().sort((a,b)=>a.p-b.p)[0];
+const bests=dests.map(d=>bestOf(cur,d)).filter(Boolean).sort((a,b)=>a.p-b.p);
+const moves=bests.map(b=>{const o=prev&&bestOf(prev,b.dest);return {b,o,c:o?(b.p-o.p)/o.p:null}});
+const cheaper=moves.filter(m=>m.c!=null&&m.c<-0.005).length;
+document.getElementById('finding').textContent=`Best buy this week: ${top.dest} in ${FM[ym(top.m).m]} for ${usd(top.p)}`;
+document.getElementById('lede').textContent=`Round trip from SFO for 2 adults and 2 children on ${top.al}, ${top.s===0?'nonstop':top.s+(top.s===1?' stop':' stops')}. Fares below are from the ${dlong(cur)} report, the lowest total for a 10-day economy trip.`;
+const figs=[[usd(bests[0].p),`cheapest fare anywhere, ${bests[0].dest}`],[buys.length,`buy-now deals of ${rows.length} checked`],[`${cheaper} of ${moves.filter(m=>m.c!=null).length}`,'cities cheaper than last week'],[dlong(cur).replace(/, \d+$/,''),'latest report, updated Fridays']];
+document.getElementById('figs').innerHTML=figs.map(f=>`<div class="fg"><b>${esc(f[0])}</b><span>${esc(f[1])}</span></div>`).join('');
+document.getElementById('bdate').textContent=`Report of ${dlong(cur)}`+(prev?` · compared with ${dlong(prev)}`:'');
+let k=0;
+document.getElementById('brows').innerHTML=moves.map(({b,c})=>`<a class="brow" href="${esc(b.u)}" target="_blank" rel="noopener">
+<span class="flaps">${[...(b.code||'---')].map(ch=>`<i style="--k:${k++}">${esc(ch)}</i>`).join('')}</span>
+<span class="city">${esc(b.dest)}</span><span class="mo">${esc(mlong(b.m))}</span><span class="fare">${usd(b.p)}</span>
+<span class="chg ${cls(c)}">${c==null?'new':(c<0?'▼ ':c>0?'▲ ':'')+pct(c).replace(/^[+−]/,'')}</span>
+<span class="chip ${chipC(b.l)}">${esc(chipT(b.l))}</span><span class="book">Book ↗</span></a>`).join('');
+
+// grid
+const repEl=document.getElementById('rep');
+const drawRep=()=>{repEl.innerHTML=reps.slice().reverse().map(r=>`<button type="button" data-r="${esc(r)}" aria-pressed="${r===rep}">${esc(dlong(r))}${r===cur?' (latest)':''}</button>`).join('')};
+repEl.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;rep=b.dataset.r;drawRep();drawGrid()});
+const drawGrid=()=>{
+  const rs=D.filter(r=>r.r===rep);
+  const ds=dests.filter(d=>rs.some(r=>r.dest===d)).sort((a,b)=>(bestOf(rep,a)?.p??1e9)-(bestOf(rep,b)?.p??1e9));
+  let h=`<thead><tr><th>Destination</th>${months.map(m=>`<th>${esc(mshort(m))}</th>`).join('')}</tr></thead><tbody>`;
+  for(const d of ds){
+    const cs=months.map(m=>get(rep,d,m)),ps=cs.filter(c=>c&&c.p).map(c=>c.p),lo=Math.min(...ps),hi=Math.max(...ps),bt=bestOf(rep,d);
+    h+=`<tr><td class="dname">${esc(d)}<small>SFO → ${esc(bt?.code||'')}</small></td>`+cs.map(c=>{
+      if(!c||!c.p)return '<td class="cell">—</td>';
+      const t=hi>lo?(c.p-lo)/(hi-lo):0,col=`color-mix(in srgb,color-mix(in srgb,var(--or) ${Math.round(t*100)}%,var(--go)) ${Math.round(18+t*14)}%,var(--bg))`;
+      return `<td class="cell${c===bt?' best':''}"><a href="${esc(c.u)}" target="_blank" rel="noopener" style="background:${col}" title="${esc(c.al)} · ${esc(c.l)}">${usd(c.p)}<small>${esc(chipT(c.l))}</small></a></td>`}).join('')+'</tr>';
+  }
+  document.getElementById('tbl').innerHTML=h+'</tbody>';
+  document.getElementById('cnt').textContent=`${rs.length} fares in the ${dlong(rep)} report`;
+};
+drawRep();drawGrid();
+
+// trend
+const pick=document.getElementById('pick'),svg=document.getElementById('chart');
+const drawPick=()=>{pick.innerHTML=bests.map(b=>`<button type="button" data-d="${esc(b.dest)}" aria-pressed="${b.dest===sel}">${esc(b.dest)}</button>`).join('')};
+pick.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;sel=b.dataset.d;try{localStorage.setItem('sfo-dest',sel)}catch(_){}drawPick();drawChart();drawDet()});
+const drawChart=()=>{
+  const W=svg.clientWidth,H=svg.clientHeight;if(!W)return;
+  const a=months.map(m=>get(cur,sel,m)),b=prev?months.map(m=>get(prev,sel,m)):[];
+  const vals=[...a,...b].filter(x=>x&&x.p).map(x=>x.p);if(!vals.length){svg.innerHTML='';return}
+  const L=58,R=24,T=40,B=40,lo=Math.min(...vals),hi=Math.max(...vals),step=hi-lo>2400?1000:hi-lo>900?500:250;
+  const y0=Math.floor(lo*.94/step)*step,y1=Math.ceil(hi*1.04/step)*step;
+  const X=i=>L+(W-L-R)*(months.length>1?i/(months.length-1):.5),Y=v=>T+(H-T-B)*(1-(v-y0)/(y1-y0));
+  let s='';
+  for(let v=y0;v<=y1;v+=step)s+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${L-10}" y="${Y(v)+5}" text-anchor="end">${W<520?'$'+v/1000+'k':usd(v)}</text>`;
+  months.forEach((m,i)=>{s+=`<text x="${X(i)}" y="${H-12}" text-anchor="middle">${esc(W<520?MN[ym(m).m]:mshort(m))}</text>`});
+  const path=arr=>arr.map((x,i)=>x&&x.p?[X(i),Y(x.p)]:null).filter(Boolean).map((p,i)=>(i?'L':'M')+p[0]+' '+p[1]).join('');
+  if(b.length)s+=`<path d="${path(b)}" fill="none" stroke="var(--wait)" stroke-width="2.5" stroke-dasharray="6 6"/>`;
+  const bp=path(a),bt=bestOf(cur,sel);
+  s+=`<path d="${bp} L${X(months.length-1)} ${H-B} L${X(0)} ${H-B}Z" fill="var(--or)" opacity=".1"/><path d="${bp}" fill="none" stroke="var(--or)" stroke-width="4" stroke-linejoin="round"/>`;
+  a.forEach((x,i)=>{if(!x||!x.p)return;const best=x===bt;s+=`<circle cx="${X(i)}" cy="${Y(x.p)}" r="${best?9:6}" fill="${best?'var(--or)':'var(--bg)'}" stroke="var(--or)" stroke-width="3"/>`;if(W>=520||best)s+=`<text class="v" x="${X(i)}" y="${Y(x.p)-16}" text-anchor="middle">${usd(x.p)}</text>`});
+  svg.innerHTML=s;
+};
+const drawDet=()=>{
+  const bt=bestOf(cur,sel),o=prev&&get(prev,sel,bt.m),c=chgOf(bt);
+  document.getElementById('th').textContent=`${sel}: cheapest in ${FM[ym(bt.m).m]}`;
+  document.getElementById('det').innerHTML=`<h3>${esc(sel)} · best month</h3><div class="big">${usd(bt.p)}</div>
+  <dl><dt>Travel</dt><dd>${esc(dlong(bt.d))} → ${esc(dlong(bt.rt))}</dd><dt>Airline</dt><dd>${esc(bt.al)}</dd><dt>Stops</dt><dd>${bt.s===0?'Nonstop':esc(bt.s)}</dd>
+  <dt>Avg of top 5</dt><dd>${usd(bt.a)}</dd><dt>Last week</dt><dd>${o?usd(o.p):'—'} <span class="${cls(c)}">${c==null?'':'('+pct(c)+')'}</span></dd>
+  <dt>Status</dt><dd><span class="chip ${chipC(bt.l)}">${esc(chipT(bt.l))}</span></dd>${bt.nt?`<dt>Note</dt><dd>${esc(bt.nt)}</dd>`:''}</dl>
+  <a class="cta" href="${esc(bt.u)}" target="_blank" rel="noopener">Search this trip on Google Flights ↗</a>`;
+};
+try{sel=localStorage.getItem('sfo-dest')}catch(_){}
+if(!bests.some(b=>b.dest===sel))sel=top.dest;
+drawPick();drawDet();
+const ro=new ResizeObserver(drawChart);ro.observe(svg);
+
+// movers
+const mv=moves.filter(m=>m.o).sort((x,y)=>x.c-y.c);
+if(mv.length){
+  const all=mv.flatMap(m=>[m.b.p,m.o.p]),lo=Math.min(...all)*.95,hi=Math.max(...all)*1.02,P=v=>(v-lo)/(hi-lo)*100;
+  const big=mv[0];
+  document.getElementById('mh').textContent=big.c<0?`${big.b.dest} fell most, down ${pct(big.c).slice(1)}`:'No city got cheaper this week';
+  document.getElementById('mv').innerHTML=mv.map(m=>{const a=P(m.o.p),b=P(m.b.p),col=m.c<0?'var(--go)':m.c>0?'var(--or)':'var(--wait)';
+    return `<div class="mr"><b>${esc(m.b.dest)}</b><div class="track" title="${usd(m.o.p)} → ${usd(m.b.p)}"><span class="ln" style="left:${Math.min(a,b)}%;width:${Math.abs(a-b)}%;background:${col}"></span><span class="dt old" style="left:${a}%"></span><span class="dt" style="left:${b}%;background:${col}"></span></div><span class="pct ${cls(m.c)}" style="color:${col}">${pct(m.c)}</span></div>`}).join('')+
+    `<div class="legend"><span>Range ${usd(lo/.95)} to ${usd(hi/1.02)}</span></div>`;
+} else document.getElementById('movers').hidden=true;
+document.getElementById('foot').textContent=`Data: SFO Weekly Fare Report, ${reps.length} weekly reports (${dlong(reps[0])} to ${dlong(cur)}). Fares change daily; check the live price before booking.`;
+}).catch(e=>{document.getElementById('finding').textContent='Fare data could not load';document.getElementById('lede').textContent='fare_log.csv is missing or unreadable ('+e.message+').'});
+}
+</script>
+</body>
+</html>
