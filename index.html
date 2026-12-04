@@ -9,7 +9,7 @@
 <style>
 /* VOICE everyday travel planning, premium and calm, figures first
    IDEA the SFO departures board, lit against Golden Gate International Orange
-   PICTURE a large split-flap board: every destination's best fare this week, status and change
+   PICTURE a large split-flap board: every destination's cheapest 10-day trip, status and change
    COLOUR International Orange #c0362c band, near-black #141416 board, white ground, go-green #1f9d55 accent for buy now
    TYPE Archivo condensed 800 (airport signage) + Inter
    LAYOUT nav; orange band with finding, four big figures, board full width; then fare grid, trend chart + detail, movers, how it works, footer */
@@ -104,6 +104,23 @@ svg text.v{font:800 17px Archivo,sans-serif;font-stretch:85%;fill:var(--ink)}
 .lab{display:grid;gap:12px;margin-top:14px}
 .lab div{display:flex;gap:12px;align-items:center}
 .lab .chip{min-width:96px;justify-content:center}
+.ghost{display:inline-flex;align-items:center;min-height:48px;padding:12px 18px;border:1px solid var(--line);border-radius:12px;background:var(--bg);font-weight:600;text-decoration:none}
+.ghost:hover{border-color:var(--ink)}
+.wl{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;margin-bottom:24px}
+.wc{display:flex;gap:16px;align-items:center;background:var(--board);color:#f4efe6;border-radius:16px;padding:16px 18px}
+.wc b{display:block;font:700 22px/1.1 Archivo,sans-serif;font-stretch:85%}
+.wc span{font-size:15px;color:#c9c3b8}
+.wc .flaps i{width:26px;height:36px;font-size:24px}
+.add .arow{display:flex;flex-wrap:wrap;gap:16px;align-items:end;margin-top:16px}
+.add label{display:grid;gap:6px;font-weight:600;font-size:15px;flex:1 1 200px}
+.add input{font:500 18px Inter,sans-serif;height:56px;padding:0 16px;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink)}
+.add input:focus{outline:3px solid var(--or);outline-offset:1px}
+.add #acode{text-transform:uppercase;letter-spacing:.08em}
+.add .cta{width:auto;flex:0 0 auto;border:0;cursor:pointer;font-family:Inter,sans-serif}
+.hint{color:var(--soft);margin:14px 0 0;font-size:15px}
+.hint.err{color:var(--or)}.hint.ok{color:var(--ink)}
+.hint code{background:var(--panel);border:1px solid var(--line);padding:2px 8px;border-radius:6px;font-size:15px}
+td.cell small+small{margin-top:2px}
 footer{background:var(--board);color:#c9c3b8}
 footer .wrap{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;align-items:center}
 footer .logo{color:#fff}
@@ -115,16 +132,16 @@ footer .logo{color:#fff}
 <body>
 <header class="nav"><div class="wrap">
 <a class="logo" href="#top"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#141416"/><path d="M8 24l22-9c2-.8 3.6.6 2.6 2L30 20l-11 3-4 7h-3l2-6-6 2z" fill="#ffd36b"/></svg>SFO Fare Watch</a>
-<nav aria-label="Sections"><a href="#board">This week</a><a href="#grid">All fares</a><a href="#trend">Trends</a><a href="#movers">Movers</a><a href="#how">How it works</a></nav>
+<nav aria-label="Sections"><a href="#board">This week</a><a href="#grid">All fares</a><a href="#trend">Trends</a><a href="#movers">Movers</a><a href="#watch">Destinations</a><a href="#how">How it works</a></nav>
 </div></header>
 
 <section class="band hero" id="top"><div class="wrap">
-<h1 id="finding">Loading this week’s fares…</h1>
+<h1 id="finding">Loading the latest fares…</h1>
 <p class="lede" id="lede">Round-trip fares from San Francisco for 2 adults and 2 children, economy, 10-day trips.</p>
 <div class="figs" id="figs"></div>
 <div class="board" id="board">
 <div class="bhead"><strong>Departures · SFO</strong><span id="bdate"></span></div>
-<div class="brow bth"><span>Gate</span><span>Destination</span><span>Best month</span><span style="text-align:right">Fare</span><span style="text-align:right">vs last wk</span><span>Status</span><span></span></div>
+<div class="brow bth"><span>Gate</span><span>Destination</span><span>Best 10 days</span><span style="text-align:right">Fare</span><span style="text-align:right">vs last scan</span><span>Status</span><span></span></div>
 <div id="brows"></div>
 </div>
 <p class="note">Each row is the cheapest month for that city. Tap a row to open the live search on Google Flights. * = thin data, fewer than 3 results.</p>
@@ -138,7 +155,7 @@ footer .logo{color:#fff}
 </div></section>
 
 <section class="band alt" id="trend"><div class="wrap">
-<div class="sec-head"><div><h2 id="th">Fare by travel month</h2><p>This week’s lowest fare (orange) against last week’s (grey), December to May.</p></div></div>
+<div class="sec-head"><div><h2 id="th">Fare by travel month</h2><p>Cheapest 10-day trip in each month: latest scan (orange) against the previous scan (grey).</p></div></div>
 <div class="pick" id="pick" role="group" aria-label="Destination"></div>
 <div class="trend">
 <div class="card"><div class="fig"><svg id="chart" role="img" aria-label="Fare by travel month chart"></svg></div></div>
@@ -147,14 +164,29 @@ footer .logo{color:#fff}
 </div></section>
 
 <section class="band" id="movers"><div class="wrap">
-<div class="sec-head"><div><h2 id="mh">Who moved this week</h2><p>Each city’s cheapest fare across all months: hollow dot last week, solid dot this week.</p></div></div>
+<div class="sec-head"><div><h2 id="mh">Who moved since the last scan</h2><p>Each city’s cheapest fare across all months: hollow dot previous scan, solid dot latest scan.</p></div></div>
 <div class="mv" id="mv"></div>
 </div></section>
 
-<section class="band alt" id="how"><div class="wrap">
+<section class="band alt" id="watch"><div class="wrap">
+<div class="sec-head"><div><h2 id="wh">Destinations watched</h2><p>Every city here is scanned for its cheapest 10-day trip in each of the next six months. Each one adds about 180 Firecrawl credits a month.</p></div>
+<a class="ghost" id="wedit" target="_blank" rel="noopener">Edit or remove on GitHub ↗</a></div>
+<div class="wl" id="wl"></div>
+<form class="card add" id="addf" novalidate>
+<h3>Add a destination</h3>
+<div class="arow">
+<label for="acity">City<input id="acity" autocomplete="off" placeholder="Cancún"></label>
+<label for="acode">Airport code<input id="acode" autocomplete="off" maxlength="3" placeholder="CUN"></label>
+<button class="cta" type="submit">Add on GitHub</button>
+</div>
+<p class="hint" id="ahint">This copies a line for the list and opens it on GitHub. Paste the line at the bottom, then click <b>Commit changes</b>. The next scan picks it up.</p>
+</form>
+</div></section>
+
+<section class="band" id="how"><div class="wrap">
 <div class="sec-head"><div><h2>How it works</h2></div></div>
 <div class="how">
-<div class="card"><h3>Weekly scan</h3><p>Every Friday the SFO Weekly Fare Report checks 11 cities across the next six travel months. Each fare is the lowest round-trip total for two adults and two children, economy, leaving on a Tuesday and back 10 days later.</p></div>
+<div class="card"><h3>Scan twice a month</h3><p>At 6 AM on the 5th and 19th, every watched city is checked across the next six travel months for its cheapest 10-day round trip: four sample departure days, then the days around the cheapest. Prices are the total for two adults and two children, economy.</p></div>
 <div class="card"><h3>What the labels mean</h3><div class="lab">
 <div><span class="chip c-buy">Buy now</span><span>Low for this route; worth booking.</span></div>
 <div><span class="chip c-watch">Watch</span><span>Fair price; may still drop.</span></div>
@@ -165,7 +197,7 @@ footer .logo{color:#fff}
 
 <footer class="band"><div class="wrap">
 <a class="logo" href="#top"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#c0362c"/><path d="M8 24l22-9c2-.8 3.6.6 2.6 2L30 20l-11 3-4 7h-3l2-6-6 2z" fill="#fff"/></svg>SFO Fare Watch</a>
-<span id="foot">Data: SFO Weekly Fare Report emails, rebuilt from fare_log.csv.</span>
+<span id="foot">Data: Google Flights scans, saved in fare_log.csv.</span>
 </div></footer>
 
 <script>
@@ -176,7 +208,11 @@ const enc=s=>[...s].map(c=>c.charCodeAt(0));
 const leg=(date,o,d)=>{const loc=c=>[8,1,18,3,...enc(c)];const body=[18,10,...enc(date),106,7,...loc(o),114,7,...loc(d)];return [26,body.length,...body]};
 const gf=(dep,ret,dest)=>{const c=CODES[dest];if(!(c&&dep&&ret))return '';const m=[8,28,16,2,...leg(dep,'SFO',c),...leg(ret,c,'SFO'),64,1,64,1,64,2,64,2,72,1,112,1,152,1,1];return 'https://www.google.com/travel/flights?tfs='+btoa(String.fromCharCode(...m)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')+'&hl=en&gl=US&curr=USD'};
 const num=s=>s===''||s==null?null:+s;
-fetch('fare_log.csv').then(r=>{if(!r.ok)throw new Error(r.status);return r.text()}).then(t=>{
+const REPO='https://github.com/jacobnunes21-jpg/sfo-fare-watch';
+const get1=u=>fetch(u,{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(u+' '+r.status);return r.text()});
+Promise.all([get1('fare_log.csv'),get1('destinations.csv').catch(()=>'code,city\n')]).then(([t,dt])=>{
+const WL=parseCSV(dt).filter(w=>w.code&&w.city);
+for(const w of WL)CODES[w.city]=w.code;
 const D=parseCSV(t).filter(r=>r.report_date).map(r=>({r:r.report_date,m:r.travel_month,d:r.depart_date,rt:r.return_date,dest:r.destination,code:CODES[r.destination]||'',p:num(r.lowest_usd),a:num(r.avg_top5_usd),al:r.airline,s:num(r.stops),n:num(r.n),l:r.label||'',nt:r.notes,u:r.book_url||gf(r.depart_date,r.return_date,r.destination)}));
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
@@ -185,6 +221,7 @@ const ym=s=>{const [y,m]=s.split('-');return {y:+y,m:+m-1}};
 const mshort=s=>{const d=ym(s);return MN[d.m]+' '+String(d.y).slice(2)};
 const mlong=s=>{const d=ym(s);return FM[d.m]+' '+d.y};
 const dlong=s=>{const [y,m,d]=s.split('-').map(Number);return MN[m-1]+' '+d+', '+y};
+const rng=(x,short)=>{if(!x.d||!x.rt)return short?'':mlong(x.m);const [y1,m1,d1]=x.d.split('-').map(Number),[y2,m2,d2]=x.rt.split('-').map(Number);return MN[m1-1]+' '+d1+'–'+(m2===m1?'':MN[m2-1]+' ')+d2+(short?'':', '+y2)};
 const usd=v=>v==null?'—':'$'+Math.round(v).toLocaleString('en-US');
 const pct=v=>v==null?'new':(v>0?'+':v<0?'−':'')+Math.abs(v*100).toFixed(1)+'%';
 const cls=v=>v==null?'flat':v<-0.005?'dn':v>0.005?'up':'flat';
@@ -207,15 +244,15 @@ const top=(buys.length?buys:rows).slice().sort((a,b)=>a.p-b.p)[0];
 const bests=dests.map(d=>bestOf(cur,d)).filter(Boolean).sort((a,b)=>a.p-b.p);
 const moves=bests.map(b=>{const o=prev&&bestOf(prev,b.dest);return {b,o,c:o?(b.p-o.p)/o.p:null}});
 const cheaper=moves.filter(m=>m.c!=null&&m.c<-0.005).length;
-document.getElementById('finding').textContent=`Best buy this week: ${top.dest} in ${FM[ym(top.m).m]} for ${usd(top.p)}`;
+document.getElementById('finding').textContent=`Best buy right now: ${top.dest} in ${FM[ym(top.m).m]} for ${usd(top.p)}`;
 document.getElementById('lede').textContent=`Round trip from SFO for 2 adults and 2 children on ${top.al}, ${top.s===0?'nonstop':top.s+(top.s===1?' stop':' stops')}. Fares below are from the ${dlong(cur)} report, the lowest total for a 10-day economy trip.`;
-const figs=[[usd(bests[0].p),`cheapest fare anywhere, ${bests[0].dest}`],[buys.length,`buy-now deals of ${rows.length} checked`],[`${cheaper} of ${moves.filter(m=>m.c!=null).length}`,'cities cheaper than last week'],[dlong(cur).replace(/, \d+$/,''),'latest report, updated Fridays']];
+const figs=[[usd(bests[0].p),`cheapest fare anywhere, ${bests[0].dest}`],[buys.length,`buy-now deals of ${rows.length} checked`],[`${cheaper} of ${moves.filter(m=>m.c!=null).length}`,'cities cheaper than last scan'],[dlong(cur).replace(/, \d+$/,''),'latest scan, runs on the 5th and 19th']];
 document.getElementById('figs').innerHTML=figs.map(f=>`<div class="fg"><b>${esc(f[0])}</b><span>${esc(f[1])}</span></div>`).join('');
 document.getElementById('bdate').textContent=`Report of ${dlong(cur)}`+(prev?` · compared with ${dlong(prev)}`:'');
 let k=0;
 document.getElementById('brows').innerHTML=moves.map(({b,c})=>`<a class="brow" href="${esc(b.u)}" target="_blank" rel="noopener">
 <span class="flaps">${[...(b.code||'---')].map(ch=>`<i style="--k:${k++}">${esc(ch)}</i>`).join('')}</span>
-<span class="city">${esc(b.dest)}</span><span class="mo">${esc(mlong(b.m))}</span><span class="fare">${usd(b.p)}</span>
+<span class="city">${esc(b.dest)}</span><span class="mo">${esc(rng(b))}</span><span class="fare">${usd(b.p)}</span>
 <span class="chg ${cls(c)}">${c==null?'new':(c<0?'▼ ':c>0?'▲ ':'')+pct(c).replace(/^[+−]/,'')}</span>
 <span class="chip ${chipC(b.l)}">${esc(chipT(b.l))}</span><span class="book">Book ↗</span></a>`).join('');
 
@@ -232,7 +269,7 @@ const drawGrid=()=>{
     h+=`<tr><td class="dname">${esc(d)}<small>SFO → ${esc(bt?.code||'')}</small></td>`+cs.map(c=>{
       if(!c||!c.p)return '<td class="cell">—</td>';
       const t=hi>lo?(c.p-lo)/(hi-lo):0,col=`color-mix(in srgb,color-mix(in srgb,var(--or) ${Math.round(t*100)}%,var(--go)) ${Math.round(18+t*14)}%,var(--bg))`;
-      return `<td class="cell${c===bt?' best':''}"><a href="${esc(c.u)}" target="_blank" rel="noopener" style="background:${col}" title="${esc(c.al)} · ${esc(c.l)}">${usd(c.p)}<small>${esc(chipT(c.l))}</small></a></td>`}).join('')+'</tr>';
+      return `<td class="cell${c===bt?' best':''}"><a href="${esc(c.u)}" target="_blank" rel="noopener" style="background:${col}" title="${esc(c.al)} · ${esc(c.l)}">${usd(c.p)}<small>${esc(rng(c,1))}</small><small>${esc(chipT(c.l))}</small></a></td>`}).join('')+'</tr>';
   }
   document.getElementById('tbl').innerHTML=h+'</tbody>';
   document.getElementById('cnt').textContent=`${rs.length} fares in the ${dlong(rep)} report`;
@@ -265,7 +302,7 @@ const drawDet=()=>{
   document.getElementById('th').textContent=`${sel}: cheapest in ${FM[ym(bt.m).m]}`;
   document.getElementById('det').innerHTML=`<h3>${esc(sel)} · best month</h3><div class="big">${usd(bt.p)}</div>
   <dl><dt>Travel</dt><dd>${esc(dlong(bt.d))} → ${esc(dlong(bt.rt))}</dd><dt>Airline</dt><dd>${esc(bt.al)}</dd><dt>Stops</dt><dd>${bt.s===0?'Nonstop':esc(bt.s)}</dd>
-  <dt>Avg of top 5</dt><dd>${usd(bt.a)}</dd><dt>Last week</dt><dd>${o?usd(o.p):'—'} <span class="${cls(c)}">${c==null?'':'('+pct(c)+')'}</span></dd>
+  <dt>Avg of top 5</dt><dd>${usd(bt.a)}</dd><dt>Previous scan</dt><dd>${o?usd(o.p):'—'} <span class="${cls(c)}">${c==null?'':'('+pct(c)+')'}</span></dd>
   <dt>Status</dt><dd><span class="chip ${chipC(bt.l)}">${esc(chipT(bt.l))}</span></dd>${bt.nt?`<dt>Note</dt><dd>${esc(bt.nt)}</dd>`:''}</dl>
   <a class="cta" href="${esc(bt.u)}" target="_blank" rel="noopener">Search this trip on Google Flights ↗</a>`;
 };
@@ -279,11 +316,29 @@ const mv=moves.filter(m=>m.o).sort((x,y)=>x.c-y.c);
 if(mv.length){
   const all=mv.flatMap(m=>[m.b.p,m.o.p]),lo=Math.min(...all)*.95,hi=Math.max(...all)*1.02,P=v=>(v-lo)/(hi-lo)*100;
   const big=mv[0];
-  document.getElementById('mh').textContent=big.c<0?`${big.b.dest} fell most, down ${pct(big.c).slice(1)}`:'No city got cheaper this week';
+  document.getElementById('mh').textContent=big.c<0?`${big.b.dest} fell most, down ${pct(big.c).slice(1)}`:'No city got cheaper since the last scan';
   document.getElementById('mv').innerHTML=mv.map(m=>{const a=P(m.o.p),b=P(m.b.p),col=m.c<0?'var(--go)':m.c>0?'var(--or)':'var(--wait)';
     return `<div class="mr"><b>${esc(m.b.dest)}</b><div class="track" title="${usd(m.o.p)} → ${usd(m.b.p)}"><span class="ln" style="left:${Math.min(a,b)}%;width:${Math.abs(a-b)}%;background:${col}"></span><span class="dt old" style="left:${a}%"></span><span class="dt" style="left:${b}%;background:${col}"></span></div><span class="pct ${cls(m.c)}" style="color:${col}">${pct(m.c)}</span></div>`}).join('')+
     `<div class="legend"><span>Range ${usd(lo/.95)} to ${usd(hi/1.02)}</span></div>`;
 } else document.getElementById('movers').hidden=true;
+// watchlist
+const wl=document.getElementById('wl');
+document.getElementById('wedit').href=REPO+'/edit/main/destinations.csv';
+document.getElementById('wh').textContent=`${WL.length} destination${WL.length===1?'':'s'} watched`;
+wl.innerHTML=WL.map(w=>{const b=bestOf(cur,w.city);return `<div class="wc"><span class="flaps">${[...w.code].map((ch,i)=>`<i style="--k:${i}">${esc(ch)}</i>`).join('')}</span><div><b>${esc(w.city)}</b><span>${b?'From '+usd(b.p)+' · '+esc(rng(b,1)):'Waiting for its first scan'}</span></div></div>`}).join('');
+const addf=document.getElementById('addf'),hint=document.getElementById('ahint'),ac=document.getElementById('acode'),ai=document.getElementById('acity');
+ac.addEventListener('input',()=>{ac.value=ac.value.toUpperCase().replace(/[^A-Z]/g,'')});
+addf.addEventListener('submit',async e=>{
+  e.preventDefault();
+  const city=ai.value.trim().replace(/[,"\n]/g,' '),code=ac.value.trim();
+  if(!city||!/^[A-Z]{3}$/.test(code)){hint.textContent='Enter a city and its 3-letter airport code, like CUN.';hint.className='hint err';return}
+  if(WL.some(w=>w.code===code)){hint.textContent=`${code} is already on the list.`;hint.className='hint err';return}
+  const line=`${code},${city},`;
+  let copied=false;try{await navigator.clipboard.writeText(line);copied=true}catch(_){}
+  window.open(REPO+'/edit/main/destinations.csv','_blank','noopener');
+  hint.className='hint ok';
+  hint.innerHTML=`${copied?'Copied':'Copy this line'}: <code>${esc(line)}</code>. On GitHub, paste it on a new line at the bottom, then click <b>Commit changes</b>.`;
+});
 document.getElementById('foot').textContent=`Data: SFO Weekly Fare Report, ${reps.length} weekly reports (${dlong(reps[0])} to ${dlong(cur)}). Fares change daily; check the live price before booking.`;
 }).catch(e=>{document.getElementById('finding').textContent='Fare data could not load';document.getElementById('lede').textContent='fare_log.csv is missing or unreadable ('+e.message+').'});
 }
